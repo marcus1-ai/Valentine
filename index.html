@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Valentine 💘</title>
+
+  <style>
+    :root {
+      --bg1: #ff9a9e;
+      --bg2: #fad0c4;
+      --card: rgba(255,255,255,0.88);
+      --text: #2b2b2b;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, var(--bg2), var(--bg1));
+      color: var(--text);
+    }
+
+    .card {
+      width: min(520px, 92vw);
+      padding: 28px 22px;
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.18);
+      text-align: center;
+      backdrop-filter: blur(6px);
+      z-index: 5;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4vw, 40px);
+    }
+
+    p {
+      margin: 0 0 18px;
+      opacity: 0.9;
+    }
+
+    .btns {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      align-items: center;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      padding: 14px 20px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 120ms ease;
+      user-select: none;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    #yes {
+      background: #19c37d;
+      color: white;
+      min-width: 140px;
+    }
+
+    #no {
+      background: #ff4d6d;
+      color: white;
+      min-width: 140px;
+      position: fixed;
+      z-index: 9999;
+    }
+
+    .hearts {
+      margin-top: 14px;
+      font-size: 20px;
+    }
+
+    .success {
+      margin-top: 16px;
+      font-size: 20px;
+      font-weight: 800;
+      display: none;
+    }
+
+    #fireworks {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9998;
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h1>Would you be my Valentine, MoMo? 💘</h1>
+    <p>Choose wisely 😌</p>
+
+    <div class="btns">
+      <button id="yes">YES 💖</button>
+    </div>
+
+    <div class="hearts">❤️ 💗 💞 💓 💕</div>
+    <div class="success" id="success">Wise choice 😌✨</div>
+  </div>
+
+  <canvas id="fireworks"></canvas>
+
+  <button id="no">NO 😤</button>
+
+  <script>
+    const yesBtn = document.getElementById("yes");
+    const noBtn = document.getElementById("no");
+    const success = document.getElementById("success");
+
+    /* ---------- NO BUTTON DODGE ---------- */
+    function placeNoButtonRandomly() {
+      const padding = 16;
+      const rect = noBtn.getBoundingClientRect();
+
+      const maxX = window.innerWidth - rect.width - padding;
+      const maxY = window.innerHeight - rect.height - padding;
+
+      const x = Math.max(padding, Math.random() * maxX);
+      const y = Math.max(padding, Math.random() * maxY);
+
+      noBtn.style.left = `${x}px`;
+      noBtn.style.top = `${y}px`;
+    }
+
+    placeNoButtonRandomly();
+
+    noBtn.addEventListener("mouseenter", placeNoButtonRandomly);
+    noBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      placeNoButtonRandomly();
+    });
+
+    noBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      placeNoButtonRandomly();
+    }, { passive: false });
+
+    window.addEventListener("resize", placeNoButtonRandomly);
+
+    /* ---------- FIREWORKS ---------- */
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    let animationId = null;
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    function rand(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function burst(x, y) {
+      for (let i = 0; i < 140; i++) {
+        const angle = rand(0, Math.PI * 2);
+        const speed = rand(2.5, 8.5);
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: rand(40, 90),
+          size: rand(1.5, 3.5),
+          color: `hsl(${rand(0,360)}, 95%, 60%)`
+        });
+      }
+    }
+
+    function loop() {
+      ctx.fillStyle = "rgba(0,0,0,0.15)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.06;
+        p.vx *= 0.985;
+        p.vy *= 0.985;
+        p.life--;
+
+        ctx.beginPath();
+        ctx.fillStyle = p.color;
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      if (particles.length > 0) {
+        animationId = requestAnimationFrame(loop);
+      } else {
+        stopFireworks();
+      }
+    }
+
+    function startFireworks() {
+      canvas.style.display = "block";
+
+      for (let i = 0; i < 8; i++) {
+        setTimeout(() => {
+          burst(rand(80, window.innerWidth - 80), rand(80, window.innerHeight * 0.6));
+          if (!animationId) animationId = requestAnimationFrame(loop);
+        }, i * 220);
+      }
+
+      setTimeout(stopFireworks, 2600);
+    }
+
+    function stopFireworks() {
+      if (animationId) cancelAnimationFrame(animationId);
+      animationId = null;
+      particles = [];
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.style.display = "none";
+    }
+
+    /* ---------- YES CLICK ---------- */
+    yesBtn.addEventListener("click", () => {
+      success.style.display = "block";
+      yesBtn.textContent = "YES ✅";
+      yesBtn.style.transform = "scale(1.08)";
+      startFireworks();
+      noBtn.remove();
+    });
+  </script>
+</body>
+</html>
